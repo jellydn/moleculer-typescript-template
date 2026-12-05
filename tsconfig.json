@@ -95,6 +95,7 @@
     "addons/**/*.ts",
     "examples/**/*.ts",
     "test/**/*.spec.ts",
+    "test/**/*.oracle.test.ts",
     "tests/**/*.ts",
     "playwright.config.ts"
   ],
