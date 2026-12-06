@@ -73,6 +73,43 @@ jobs:
       - name: ⚡ Run vitest
         run: pnpm run test
 
+  oracles:
+    name: 🔮 Oracles
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v7.0.1
+
+      - name: ⎔ Setup node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 26.13.1
+
+      - name: 📥 Install pnpm
+        run: npm install -g pnpm
+
+      - name: 📥 Download deps
+        run: pnpm install
+
+      - name: 🔬 Oracle lint
+        run: pnpm lint:oracles
+
+      # oracle-gaps exits 0 whatever it finds, so the job reads its result
+      # lines: every oracle file passes, and the gaps do not grow past 41,
+      # the upstream-mapping gaps that no oracle owns yet. Lower the limit
+      # as an oracle closes them.
+      - name: 🔮 Oracle gap check
+        env:
+          MAX_GAPS: 41
+        run: |
+          pnpm test:oracles 2>&1 | tee oracle-gaps.log
+          report=$(grep -o 'report .*summary\.md' oracle-gaps.log | tail -1 | cut -d' ' -f2)
+          if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
+          grep -q '^oracle-gaps: baseline all .* pass$' oracle-gaps.log
+          gaps=$(grep -oE '^oracle-gaps: done completed, [0-9]+ gaps,' oracle-gaps.log | tail -1 | grep -oE '[0-9]+')
+          echo "gaps=${gaps:-none} max=$MAX_GAPS"
+          [ -n "$gaps" ] && [ "$gaps" -le "$MAX_GAPS" ]
+
   build:
     name: 🐳 Build
     runs-on: ubuntu-latest
