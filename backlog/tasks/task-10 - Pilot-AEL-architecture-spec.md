@@ -3,7 +3,7 @@ id: TASK-10
 title: Pilot AEL architecture spec
 status: Done
 assignee: []
-created_date: '2026-12-16T04:42:24Z'
+created_date: "2026-12-16T04:42:24Z"
 labels: []
 dependencies: []
 ---
@@ -11,30 +11,37 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+
 Evaluate whether a machine-checked .ael/ spec catches real boundary and contract breaks in this repository at an acceptable maintenance cost.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
+
 - [x] #1 ael check --strict --depth passes on the repository
 - [x] #2 CI fails a pull request that breaks a declared service boundary or locked contract
 - [x] #3 CODEOWNERS requires review for .ael/ and .github/
 - [x] #4 A written evaluation recommends keeping or dropping AEL
+
 <!-- AC:END -->
 
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
+
 1. Run ael setup and draft ownership-only components
 2. Reconcile against imports and add intent-backed forbids
 3. Deepen the weather service by risk and lock
 4. Add the CI gate and CODEOWNERS
 5. Probe true and false errors and write the evaluation
+
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
+
 Approach: ael setup, an ownership-only draft, ael reconcile, intent-backed forbids, then weather contracts at R2. `ael check --strict --depth` passes with 0 errors and 0 warnings in 0.05 s.
 
 Boundaries: services couple only through the broker (k8s.yaml runs one service per pod), services never import server.ts or tooling, production never imports msw (README), and logger stays a leaf. Mutation probes caught 7 of 7 forbidden imports, including dynamic `import()` and `require()`.
