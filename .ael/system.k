@@ -120,10 +120,11 @@ ael.Interface("rest_api") {
 ael.Decision("broker_only_service_coupling") {
     title = "Services couple only through the broker"
     statement = "A service never imports another service or server.ts; it reaches other services with ctx.call or events."
-    rationale = "k8s.yaml deploys each service as its own pod selected by SERVICES; a cross-service import would load that service's code in the wrong pod or fail where the file is absent."
+    rationale = "Calls through the broker get the retry, circuit breaker, bulkhead and tracing settings in moleculer.config.ts, and keep each service deployable on its own node, as the README (SERVICES) and docker-compose.yml (one container per service) intend."
+    description = "server.ts currently ignores SERVICES and loads every service in each process, so per-node deployment is intended but not yet in effect."
     governs = [ref.component("moleculer_services")]
     rejected_alternatives = {
-        direct_module_import = "Calls bypass the broker, so retries, circuit breaking, tracing and per-pod deployment no longer apply."
+        direct_module_import = "Calls bypass the broker, so retries, circuit breaking, tracing and per-node deployment no longer apply."
     }
 }
 
@@ -146,6 +147,7 @@ ael.Invariant("weather_upstream_failures_are_502") {
     category = "safety"
     title = "Upstream failures map to 502 without internal details"
     statement = "Every Open-Meteo failure returns WEATHER_UPSTREAM_ERROR with status 502 and only data.status or data.reason (network, timeout, invalid_json, invalid_payload)."
+    description = "The Playwright suite covers the HTTP status, network, invalid_json and invalid_payload paths; only a unit test covers timeout, and it does not assert the error type."
     scope = [ref.component("weather")]
 }
 
@@ -236,5 +238,6 @@ impl.Bind(ref.invariant("weather_upstream_failures_are_502")) {
     verified_by = [
         impl.symbol("test_weather_service::test_weather_getcurrentweather_action::should_report_an_upstream_failure", file="test/unit/services/weather.spec.ts")
         impl.symbol("test_weather_service::test_weather_getcurrentweather_action::should_identify_an_upstream_timeout_without_exposing_internal_details", file="test/unit/services/weather.spec.ts")
+        impl.file("tests/weather.spec.ts")
     ]
 }

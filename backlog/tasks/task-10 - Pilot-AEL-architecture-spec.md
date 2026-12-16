@@ -44,13 +44,17 @@ Evaluate whether a machine-checked .ael/ spec catches real boundary and contract
 
 Approach: ael setup, an ownership-only draft, ael reconcile, intent-backed forbids, then weather contracts at R2. `ael check --strict --depth` passes with 0 errors and 0 warnings in 0.05 s.
 
-Boundaries: services couple only through the broker (k8s.yaml runs one service per pod), services never import server.ts or tooling, production never imports msw (README), and logger stays a leaf. Mutation probes caught 7 of 7 forbidden imports, including dynamic `import()` and `require()`.
+Boundaries: services couple only through the broker (broker fault tolerance, and the per-node deployment that the README and docker-compose.yml intend), services never import server.ts or tooling, production never imports msw (README), and logger stays a leaf. Mutation probes caught 7 of 7 forbidden imports, including dynamic `import()` and `require()`.
 
-Contracts: the weather Zod schemas, validateParams and getMoleculerConfig are signature-locked. The weather invariants are bound to the oracle file and three unit tests. Whole service-schema objects are not anchored: their signature is the whole body, so a log or comment edit then fails the strict check.
+Contracts: the weather Zod schemas, validateParams and getMoleculerConfig are signature-locked. The weather invariants are bound to the oracle file, three unit tests and the Playwright weather suite. Whole service-schema objects are not anchored: their signature is the whole body, so a log or comment edit then fails the strict check.
 
 Limits: AEL does not see `ctx.call` or `broker.call`, so service-to-service calls through the broker are not checked. Test directories cannot be owned. The 5 second upstream timeout is not locked.
 
 CI: `.github/workflows/ael.yml` runs `ael check --yes --strict` against the merge base and writes `ael diff` to the step summary. A local run of the script failed a follow-up PR with a forbidden import (exit 1) and a spec edit without `--yes` (exit 3). CODEOWNERS covers `/.ael/` and `/.github/`.
 
 Files: `.ael/{kcl.mod,.gitignore,system.k,ael.lock}`, `.github/workflows/ael.yml`, `.github/CODEOWNERS`, `.agents/skills/ael/`, `.claude/skills/ael/`.
+
+Evaluation: true errors were 7 of 7 forbidden imports, schema bound and nullability changes, a renamed bound test and an edited oracle file. False errors were whole-object anchors failing on log or comment edits, `tests/**` being unownable, and new ignore patterns reported as breaking in `ael diff`. `ael contract <file>` gives useful context: forbidden imports with reasons, locked symbols, errors, invariants and the tests to rerun. Maintenance is about 240 lines of KCL plus an `ael lock` and Code Owner review when an anchored schema or bound test changes.
+
+Recommendation: keep AEL on a trial basis, limited to import boundaries and a few narrow anchors. Drop it if broker calls (`ctx.call`) are the coupling that matters, because AEL cannot check them.
 <!-- SECTION:NOTES:END -->

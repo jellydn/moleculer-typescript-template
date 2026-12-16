@@ -14,6 +14,11 @@
       }
     },
     "invariant.weather_upstream_failures_are_502": {
+      "verifier_files": {
+        "tests/weather.spec.ts": {
+          "content_hash": "c2db917db7340a4154a9e94dd63bfc7c05568a948502049ab1449133ee3b87d3"
+        }
+      },
       "verifier_symbols": {
         "test::unit::services::weather.spec::test_weather_service::test_weather_getcurrentweather_action::should_identify_an_upstream_timeout_without_exposing_internal_details": {
           "file": "test/unit/services/weather.spec.ts",
