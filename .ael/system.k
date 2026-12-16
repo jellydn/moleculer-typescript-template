@@ -120,11 +120,11 @@ ael.Interface("rest_api") {
 ael.Decision("broker_only_service_coupling") {
     title = "Services couple only through the broker"
     statement = "A service never imports another service or server.ts; it reaches other services with ctx.call or events."
-    rationale = "Calls through the broker get the retry, circuit breaker, bulkhead and tracing settings in moleculer.config.ts, and keep each service deployable on its own node, as the README (SERVICES) and docker-compose.yml (one container per service) intend."
+    rationale = "Calls through the broker are traced, can adopt the retry, circuit breaker and bulkhead policies that moleculer.config.ts defines but leaves disabled, and keep each service deployable on its own node, as the README (SERVICES) and docker-compose.yml (one container per service) intend."
     description = "server.ts currently ignores SERVICES and loads every service in each process, so per-node deployment is intended but not yet in effect."
     governs = [ref.component("moleculer_services")]
     rejected_alternatives = {
-        direct_module_import = "Calls bypass the broker, so retries, circuit breaking, tracing and per-node deployment no longer apply."
+        direct_module_import = "Calls bypass the broker, so tracing no longer applies, the fault-tolerance policies cannot be turned on for them, and per-node deployment breaks."
     }
 }
 
