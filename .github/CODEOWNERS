@@ -1,4 +1,5 @@
 # The AEL CI job runs `ael check --yes`, which accepts any spec change in the PR.
-# Code Owner review of .ael/ and of the workflows is what guards that change.
+# Code Owner review of .ael/ and of the workflows is what guards that change,
+# but only once branch protection turns on "Require review from Code Owners".
 /.ael/ @jellydn
 /.github/ @jellydn

@@ -86,6 +86,10 @@ ael.Component("logger") {
     statement = "Pino logger for code that runs outside a broker context."
     forbids = [
         ael.Forbid(ref.component("moleculer_services")) { reason = "The logger is a leaf; services depend on it, never the reverse." }
+        ael.Forbid(ref.component("msw")) {
+            per = [ref.constraint("production_never_loads_mocks")]
+            reason = "Services import the logger, so a mock import here would load in production."
+        }
     ]
 }
 
@@ -133,7 +137,7 @@ ael.Constraint("production_never_loads_mocks") {
     title = "Production never loads mocks"
     statement = "Production code never imports msw; only tests/start-server.ts installs the mocks before it imports server.ts."
     rationale = "README: 'production startup never loads these mocks'."
-    scope = [ref.component("moleculer_services"), ref.component("broker_runtime")]
+    scope = [ref.component("moleculer_services"), ref.component("broker_runtime"), ref.component("logger")]
 }
 
 ael.Invariant("weather_coordinates_validated") {
