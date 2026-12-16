@@ -1,0 +1,4 @@
+# The AEL CI job runs `ael check --yes`, which accepts any spec change in the PR.
+# Code Owner review of .ael/ and of the workflows is what guards that change.
+/.ael/ @jellydn
+/.github/ @jellydn

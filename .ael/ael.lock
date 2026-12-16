@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "invariant.weather_coordinates_validated": {
+      "verifier_files": {
+        "test/oracles/weather-coordinates.oracle.test.ts": {
+          "content_hash": "4e1207f696f9ee965b87693f8299964e61690ca7c2bbda984a9b69fb6d351e6e"
+        }
+      },
+      "verifier_symbols": {
+        "test::unit::services::weather.spec::test_weather_service::test_weather_getcurrentweather_action::should_reject_with_validationerror_when_coordinates_are_out_of_range": {
+          "file": "test/unit/services/weather.spec.ts",
+          "body_hash": "abee5040f5d6e2788f9f00f4d27ff658eb5b4de7eb64c84635dfc9cbc18ec90d"
+        }
+      }
+    },
+    "invariant.weather_upstream_failures_are_502": {
+      "verifier_symbols": {
+        "test::unit::services::weather.spec::test_weather_service::test_weather_getcurrentweather_action::should_identify_an_upstream_timeout_without_exposing_internal_details": {
+          "file": "test/unit/services/weather.spec.ts",
+          "body_hash": "31eda75fcad08b7a6799310bafc1ac76c95f6b95d1c38dd1f923138bff1df90a"
+        },
+        "test::unit::services::weather.spec::test_weather_service::test_weather_getcurrentweather_action::should_report_an_upstream_failure": {
+          "file": "test/unit/services/weather.spec.ts",
+          "body_hash": "cb63860712af421f8b8cebdb1c12c4747a75f4611058ba95a501a8f7dd721cd4"
+        }
+      }
+    },
+    "component.broker_runtime": {
+      "signatures": {
+        "server::getMoleculerConfig": {
+          "file": "server.ts",
+          "signature_hash": "348f55de01ec4fe83e9653aacaeb15681a227ea91d628fbb464f9f89bf2fbd99"
+        }
+      }
+    },
+    "operation.product::add_to_cart": {
+      "signatures": {
+        "services::product.service::validateParams": {
+          "file": "services/product.service.ts",
+          "signature_hash": "5121fd894fcd5c03650aa3a748016f7d00a482e85c891aa138d3f16963e0cf40"
+        }
+      }
+    },
+    "operation.weather::get_current_weather": {
+      "signatures": {
+        "services::weather.service::weatherDataSchema": {
+          "file": "services/weather.service.ts",
+          "signature_hash": "27a8dc261f0bfeae5d6723b29290c81710f2374eda4cef7923709d13121d0986"
+        },
+        "services::weather.service::weatherParamsSchema": {
+          "file": "services/weather.service.ts",
+          "signature_hash": "27b09ed196f6370d244c91a8c3a2d9f05f13ccc88f7dbcd7354fb63cb47b7795"
+        }
+      }
+    }
+  }
+}

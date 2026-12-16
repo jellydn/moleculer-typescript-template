@@ -1,0 +1,33 @@
+name: AEL
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ael-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          # The merge base needs the history of both branches.
+          fetch-depth: 0
+
+      - name: Install AEL
+        run: npm install -g @0xff-ai/ael@0.2.0
+
+      - name: Check the code against .ael/
+        run: |
+          git fetch --no-tags origin "$GITHUB_BASE_REF"
+          # Fail if the merge base is missing: HEAD as the base compares the PR with itself.
+          TARGET="$(git merge-base "origin/$GITHUB_BASE_REF" HEAD)" || exit 1
+          ael check --no-daemon --yes --strict --base "$TARGET"
+          {
+            echo "## AEL spec diff"
+            ael diff --no-daemon --base "$TARGET" HEAD
+          } >> "$GITHUB_STEP_SUMMARY"
