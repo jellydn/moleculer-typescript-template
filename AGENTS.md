@@ -219,8 +219,8 @@ optimization project.
   a history that fail on the unchanged code. Then fix production at once,
   and show the run going green. This applies to bugs in the scope of the
   oracle work. For a bug out of scope, do not fix it: open an issue with
-  `gh issue create --label agent-found`. If the label is missing, create it
-  first with `gh label create agent-found`.
+  `gh issue create --label agent-found --title "<title>" --body "<body>"`.
+  If the label is missing, create it first with `gh label create agent-found`.
 - **Never weaken or quarantine an oracle:** no skip, no `test.fails`, no
   loosened expectation, no switch that turns a check off.
 - **Build the strongest model the laws need.** Compare every observable
